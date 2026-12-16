@@ -232,7 +232,19 @@ function changeAvatar(event) {
   }
 }
 
+
+function renderStats() {
+  const el = document.getElementById('sidebar-stats');
+  if (!el) return;
+  const counts = {};
+  allEpisodes.forEach(ep => { counts[ep.show] = (counts[ep.show] || 0) + 1; });
+  let out = '<b>Total: ' + allEpisodes.length + '</b><br>';
+  Object.keys(counts).forEach(show => { out += show + ': ' + counts[show] + '<br>'; });
+  el.innerHTML = out;
+}
+
 function applyFilters() {
+  renderStats();
   var filtered = allEpisodes;
 
   if (currentFilter === 'favs') {
