@@ -21,6 +21,7 @@ var allEpisodes = [];
 var currentFilter = 'all';
 var searchQuery = '';
 var favoriteIds = [];
+var watchedIds = JSON.parse(localStorage.getItem('osc_watched') || '[]');
 var currentUser = null;
 var audioCtx = null;
 var hoverVolume = 0.15;
@@ -295,6 +296,7 @@ function renderEpisodes(episodesToRender) {
       '<div class="card-header">' +
         '<h3>' + ep.title + '</h3>' +
         '<button class="' + starClass + '" data-id="' + ep.youtubeId + '" title="Guardar en favoritos">' + starIcon + '</button>' +
+        '<button class="watched-btn" data-id="' + ep.youtubeId + '" title="Marcar como visto" style="background:none;border:none;cursor:pointer;font-size:1.1rem;opacity:' + (watchedIds.indexOf(ep.youtubeId) !== -1 ? '1' : '0.35') + '">✅</button>' +
       '</div>';
 
     // Miniatura ligera: el reproductor solo se crea al hacer clic (anti-lag)
@@ -308,6 +310,15 @@ function renderEpisodes(episodesToRender) {
     starBtn.addEventListener('click', function(e) {
       e.stopPropagation();
       saveFavorites(ep.youtubeId, starBtn);
+    });
+
+    var watchedBtn = card.querySelector('.watched-btn');
+    watchedBtn.addEventListener('click', function(e) {
+      e.stopPropagation();
+      var i = watchedIds.indexOf(ep.youtubeId);
+      if (i === -1) { watchedIds.push(ep.youtubeId); watchedBtn.style.opacity = '1'; }
+      else { watchedIds.splice(i, 1); watchedBtn.style.opacity = '0.35'; }
+      localStorage.setItem('osc_watched', JSON.stringify(watchedIds));
     });
 
     var thumb = card.querySelector('.thumb-container');
