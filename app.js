@@ -252,6 +252,10 @@ function applyFilters() {
     filtered = filtered.filter(function(ep) {
       return favoriteIds.indexOf(ep.youtubeId) !== -1;
     });
+  } else if (currentFilter === 'watched') {
+    filtered = filtered.filter(function(ep) {
+      return watchedIds.indexOf(ep.youtubeId) !== -1;
+    });
   } else if (currentFilter !== 'all') {
     filtered = filtered.filter(function(ep) {
       return ep.show === currentFilter;
