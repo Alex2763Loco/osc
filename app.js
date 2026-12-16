@@ -431,7 +431,7 @@ document.addEventListener('DOMContentLoaded', function() {
     });
   }
 
-  fetch('episodes.json')
+  fetch('episodes.json?v=' + Date.now(), { cache: 'no-store' })
     .then(function(response) {
       if (!response.ok) throw new Error("Error en episodes.json");
       return response.json();
