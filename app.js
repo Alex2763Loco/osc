@@ -26,11 +26,11 @@ var audioCtx = null;
 var hoverVolume = 0.15;
 
 // --- Control de volumen para los videos de YouTube ---
-var ytPlayers = [];        // reproductores YT.Player activos
-var videoVolume = 100;     // 0-100, escala nativa de la API de YouTube
-var ytApiReady = false;    // true cuando el script de la API terminó de cargar
+var ytPlayers = [];
+var videoVolume = 100;
+var ytApiReady = false;
 var ytApiLoading = false;
-var playerIdCounter = 0;   // para dar un id único a cada iframe
+var playerIdCounter = 0;
 
 // Sistema de Audio
 function initAudio() {
@@ -45,20 +45,15 @@ function initAudio() {
 function playGuiHoverSound() {
   try {
     if (!audioCtx || audioCtx.state !== 'running') return;
-
     var osc = audioCtx.createOscillator();
     var gain = audioCtx.createGain();
-
     osc.type = 'sine';
     osc.frequency.setValueAtTime(350, audioCtx.currentTime);
     osc.frequency.exponentialRampToValueAtTime(800, audioCtx.currentTime + 0.05);
-
     gain.gain.setValueAtTime(hoverVolume, audioCtx.currentTime);
     gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.05);
-
     osc.connect(gain);
     gain.connect(audioCtx.destination);
-
     osc.start();
     osc.stop(audioCtx.currentTime + 0.05);
   } catch (e) {
@@ -76,13 +71,11 @@ function loadYouTubeAPI() {
   firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
 }
 
-// La API llama a esta función global automáticamente cuando termina de cargar
 window.onYouTubeIframeAPIReady = function() {
   ytApiReady = true;
   attachPlayersToExistingIframes();
 };
 
-// Conecta un YT.Player a cada iframe de video que ya esté en la página
 function attachPlayersToExistingIframes() {
   if (!ytApiReady) return;
   document.querySelectorAll('iframe.yt-embed').forEach(function(iframe) {
@@ -90,7 +83,6 @@ function attachPlayersToExistingIframes() {
   });
 }
 
-// Crea un reproductor controlable para un iframe específico
 function createPlayerForIframe(iframe) {
   if (!ytApiReady || !window.YT || !window.YT.Player) return;
   new YT.Player(iframe.id, {
@@ -133,14 +125,10 @@ function saveFavorites(id, starElement) {
   }
 }
 
-// La info de cuenta ya no vive en la navbar, así que solo
-// necesitamos mantener sincronizado el sidebar.
 function setupProfile() {
   updateSidebarUserUI();
 }
 
-// Genera todo el bloque de cuenta (avatar, nombre, login/logout)
-// dentro del Sidebar derecho.
 function updateSidebarUserUI() {
   const container = document.getElementById('sidebar-user-info');
   if (!container) return;
@@ -192,9 +180,8 @@ function updateSidebarUserUI() {
   }
 }
 
-// Funciones para abrir y cerrar el Sidebar
 function openSidebar() {
-  updateSidebarUserUI(); // Se asegura de refrescar los datos al abrir
+  updateSidebarUserUI();
   document.getElementById('right-sidebar').classList.add('active');
   document.getElementById('sidebar-overlay').classList.add('active');
 }
@@ -204,7 +191,6 @@ function closeSidebar() {
   document.getElementById('sidebar-overlay').classList.remove('active');
 }
 
-// Mostrar campo para editar nombre (ahora dentro del sidebar)
 function toggleNameEdit() {
   const userNameDisplay = document.getElementById('user-name-display');
   const editContainer = document.getElementById('edit-name-container');
@@ -218,28 +204,22 @@ function toggleNameEdit() {
   }
 }
 
-// Guardar nuevo nombre
 function saveCustomName() {
   const userNameEdit = document.getElementById('user-name-edit');
   if (!userNameEdit) return;
-
   const newName = userNameEdit.value.trim();
 
   if (newName) {
     localStorage.setItem('custom_display_name', newName);
-
     if (currentUser) {
       db.collection('users').doc(currentUser.uid).set({
         displayName: newName
       }, { merge: true });
     }
   }
-
-  // Vuelve a pintar el bloque de cuenta con el nombre actualizado (o el anterior si se dejó vacío)
   updateSidebarUserUI();
 }
 
-// Cambiar avatar con explorador de archivos (ahora abierto desde el sidebar)
 function changeAvatar(event) {
   const file = event.target.files[0];
   if (file) {
@@ -280,10 +260,10 @@ function renderEpisodes(episodesToRender) {
   if (!episodesContainer) return;
 
   episodesContainer.innerHTML = '';
-  ytPlayers = []; // los iframes viejos se destruyeron, así que sus reproductores ya no sirven
+  ytPlayers = [];
 
   if (episodesToRender.length === 0) {
-    var emptyMessage = currentFilter === 'favs' 
+    var emptyMessage = currentFilter === 'favs'
       ? 'Aún no has guardado episodios en Favoritos (haz clic en la estrella ☆ para guardar uno).'
       : 'No se encontraron episodios.';
     episodesContainer.innerHTML = '<p class="no-episodes">' + emptyMessage + '</p>';
@@ -299,17 +279,18 @@ function renderEpisodes(episodesToRender) {
     var starIcon = isFav ? '★' : '☆';
     var starClass = isFav ? 'star-btn active' : 'star-btn';
 
-    var headerHTML = 
+    var headerHTML =
       '<div class="card-header">' +
         '<h3>' + ep.title + '</h3>' +
         '<button class="' + starClass + '" data-id="' + ep.youtubeId + '" title="Guardar en favoritos">' + starIcon + '</button>' +
       '</div>';
 
-    var iframeId = 'yt-player-' + (playerIdCounter++);
-    var origin = encodeURIComponent(window.location.origin);
-
+    // Miniatura ligera: el reproductor solo se crea al hacer clic (anti-lag)
     card.innerHTML = headerHTML +
-      '<iframe id="' + iframeId + '" class="yt-embed" src="https://www.youtube.com/embed/' + ep.youtubeId + '?enablejsapi=1&origin=' + origin + '" title="' + ep.title + '" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>';
+      '<div class="thumb-container" style="cursor:pointer" title="Reproducir">' +
+        '<img loading="lazy" src="https://i.ytimg.com/vi/' + ep.youtubeId + '/hqdefault.jpg" alt="' + ep.title + '">' +
+        '<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:3rem;color:#fff;text-shadow:0 2px 8px #000">▶</div>' +
+      '</div>';
 
     var starBtn = card.querySelector('.star-btn');
     starBtn.addEventListener('click', function(e) {
@@ -317,15 +298,25 @@ function renderEpisodes(episodesToRender) {
       saveFavorites(ep.youtubeId, starBtn);
     });
 
-    episodesContainer.appendChild(card);
+    var thumb = card.querySelector('.thumb-container');
+    thumb.addEventListener('click', function() {
+      var iframeId = 'yt-player-' + (playerIdCounter++);
+      var origin = encodeURIComponent(window.location.origin);
+      var iframe = document.createElement('iframe');
+      iframe.id = iframeId;
+      iframe.className = 'yt-embed';
+      iframe.src = 'https://www.youtube.com/embed/' + ep.youtubeId + '?enablejsapi=1&autoplay=1&origin=' + origin;
+      iframe.title = ep.title;
+      iframe.setAttribute('frameborder', '0');
+      iframe.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture');
+      iframe.setAttribute('allowfullscreen', '');
+      thumb.replaceWith(iframe);
+      if (ytApiReady) {
+        createPlayerForIframe(iframe);
+      }
+    });
 
-    // Conecta este video al control de volumen global
-    var iframeEl = card.querySelector('iframe');
-    if (ytApiReady) {
-      createPlayerForIframe(iframeEl);
-    }
-    // Si la API todavía no cargó, no pasa nada: cuando esté lista,
-    // onYouTubeIframeAPIReady conectará automáticamente todos los iframes presentes.
+    episodesContainer.appendChild(card);
   });
 }
 
@@ -333,7 +324,6 @@ function renderEpisodes(episodesToRender) {
 document.addEventListener('DOMContentLoaded', function() {
   window.addEventListener('click', initAudio, { once: true });
 
-  // Controles del Sidebar
   var toggleBtn = document.getElementById('sidebar-toggle-btn');
   var closeBtn = document.getElementById('sidebar-close-btn');
   var overlay = document.getElementById('sidebar-overlay');
@@ -344,30 +334,23 @@ document.addEventListener('DOMContentLoaded', function() {
   if (closeBtn) closeBtn.addEventListener('click', closeSidebar);
   if (overlay) overlay.addEventListener('click', closeSidebar);
 
-  // Control de volumen: mueve tanto el sonido de la interfaz como el de los videos
   if (volumeSlider) {
-    hoverVolume = parseFloat(volumeSlider.value); // 0 a 1, para el sonido de hover
-    videoVolume = Math.round(hoverVolume * 100);  // 0 a 100, escala que usa YouTube
+    hoverVolume = parseFloat(volumeSlider.value);
+    videoVolume = Math.round(hoverVolume * 100);
 
     volumeSlider.addEventListener('input', function(e) {
       hoverVolume = parseFloat(e.target.value);
       videoVolume = Math.round(hoverVolume * 100);
-
       ytPlayers.forEach(function(player) {
         try {
           player.setVolume(videoVolume);
-        } catch (err) {
-          // el reproductor pudo haber sido destruido al cambiar de filtro; se ignora
-        }
+        } catch (err) {}
       });
     });
   }
 
-  // Empieza a cargar la API de YouTube desde ya, para que esté lista
-  // cuando se pinten las primeras tarjetas de video
   loadYouTubeAPI();
 
-  // Sincronizar botón de tema dentro del sidebar
   if (sidebarThemeToggle) {
     sidebarThemeToggle.addEventListener('click', function() {
       var themeToggle = document.getElementById('theme-toggle');
@@ -375,7 +358,6 @@ document.addEventListener('DOMContentLoaded', function() {
     });
   }
 
-  // Escuchar estado de autenticación de Firebase
   auth.onAuthStateChanged(function(user) {
     if (user) {
       currentUser = user;
@@ -391,7 +373,6 @@ document.addEventListener('DOMContentLoaded', function() {
           } else {
             favoriteIds = localFavs;
           }
-
           if (doc.data().displayName) {
             localStorage.setItem('custom_display_name', doc.data().displayName);
           }
@@ -406,7 +387,6 @@ document.addEventListener('DOMContentLoaded', function() {
         applyFilters();
         updateSidebarUserUI();
       });
-
     } else {
       currentUser = null;
       setupProfile();
@@ -416,7 +396,6 @@ document.addEventListener('DOMContentLoaded', function() {
     }
   });
 
-  // Buscador
   var searchInput = document.getElementById('search-input');
   if (searchInput) {
     searchInput.addEventListener('input', function(e) {
@@ -425,23 +404,19 @@ document.addEventListener('DOMContentLoaded', function() {
     });
   }
 
-  // Filtros de navegación
   var filterButtons = document.querySelectorAll('.filter-btn');
   filterButtons.forEach(function(button) {
     button.addEventListener('mouseenter', playGuiHoverSound);
-
     button.addEventListener('click', function() {
       filterButtons.forEach(function(btn) {
         btn.classList.remove('active');
       });
       button.classList.add('active');
-
       currentFilter = button.getAttribute('data-show');
       applyFilters();
     });
   });
 
-  // Modo Claro/Oscuro
   var themeToggle = document.getElementById('theme-toggle');
   if (themeToggle) {
     themeToggle.addEventListener('click', function() {
@@ -456,7 +431,6 @@ document.addEventListener('DOMContentLoaded', function() {
     });
   }
 
-  // Cargar lista de episodios
   fetch('episodes.json')
     .then(function(response) {
       if (!response.ok) throw new Error("Error en episodes.json");
