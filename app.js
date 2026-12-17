@@ -1,6 +1,6 @@
 
 // Música de fondo Kevin MacLeod
-var bgTracks = ['New Friendly','Radio Martini','Shiny Tech','Rocket','Chee Zee Cave','Chee Zee Lab','Lightless Dawn','Pinball Spring','Silver Blue Light','Backed Vibes','Manic Polka','Itty Bitty 8 Bit','Enter the Maze','Movement Proposition','Faster Does It','Klockworx','Motivator','Airport Lounge','Covert Affair','Super Friendly','In The West','Pixel Peeker Polka - faster','Bicycle','Hit the Streets','Mirage','Gnarled Situation','Mistake the Getaway','How it Begins','Split In Synapse','Pinball Spring 160','Rising','Four Beers Polka','Alchemists Tower','Organ Filler','Ether Disco','Gustav Sting','Constance','Our Story Begins','Spacial Harvest','Backed Vibes - Clean','Sunshine'];
+var bgTracks = ['New Friendly','Radio Martini','Shiny Tech','Rocket','Chee Zee Cave'];
 var bgAudio = new Audio();
 bgAudio.volume = 0.5;
 bgAudio.preload = 'auto';
@@ -8,7 +8,7 @@ function syncBgVolume(v) { bgAudio.volume = Math.min(1, Math.max(0, v)); }
 var bgOn = false;
 function bgNext() {
   var t = bgTracks[Math.floor(Math.random() * bgTracks.length)];
-  bgAudio.src = 'https://incompetech.com/music/royalty-free/mp3-royaltyfree/' + encodeURIComponent(t) + '.mp3';
+  bgAudio.src = 'music/' + encodeURIComponent(t) + '.mp3';
   bgAudio.load();
   var p = bgAudio.play();
   if (p) p.catch(function() { setTimeout(function() { if (bgOn) bgNext(); }, 1000); });
