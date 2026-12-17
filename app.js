@@ -1,3 +1,31 @@
+
+// Música de fondo Kevin MacLeod
+var bgTracks = ['New Friendly','Radio Martini','Shiny Tech','Rocket','Chee Zee Cave'];
+var bgAudio = new Audio();
+bgAudio.volume = 0.35;
+var bgOn = false;
+function bgNext() {
+  var t = bgTracks[Math.floor(Math.random() * bgTracks.length)];
+  bgAudio.src = 'https://incompetech.com/music/royalty-free/mp3-royaltyfree/' + encodeURIComponent(t) + '.mp3';
+  bgAudio.play();
+}
+bgAudio.addEventListener('ended', function() { if (bgOn) bgNext(); });
+function stopBgMusic() {
+  if (!bgOn) return;
+  bgOn = false;
+  bgAudio.pause();
+  var b = document.getElementById('bg-music-btn');
+  if (b) b.textContent = '🎵 Música de fondo: OFF';
+}
+document.addEventListener('DOMContentLoaded', function() {
+  var btn = document.getElementById('bg-music-btn');
+  if (!btn) return;
+  btn.addEventListener('click', function() {
+    if (bgOn) { stopBgMusic(); }
+    else { bgOn = true; btn.textContent = '🎵 Música de fondo: ON'; bgNext(); }
+  });
+});
+
 // Configuración de Firebase
 const firebaseConfig = {
   apiKey: "AIzaSyDcUdBkyrT6jyV-w1hycZ25tMFR3JAk5eE",
@@ -327,6 +355,7 @@ function renderEpisodes(episodesToRender) {
 
     var thumb = card.querySelector('.thumb-container');
     thumb.addEventListener('click', function() {
+      stopBgMusic();
       var iframeId = 'yt-player-' + (playerIdCounter++);
       var origin = encodeURIComponent(window.location.origin);
       var iframe = document.createElement('iframe');
