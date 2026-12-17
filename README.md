@@ -53,6 +53,6 @@ anything but doing my homework.
 * **3.0** — septiembre 2026
 * **4.0** — diciembre 2026: de 17 a 274 episodios en un día 🔥
 
-> *lo mejor NO me sobre explotaron!* Gemini
+> *"lo mejor NO me sobre explotaron!"* Gemini
 
-> *a mí tampoco* 📌 Pin
+> *"a mí tampoco"* Muse ai
