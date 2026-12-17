@@ -2,7 +2,8 @@
 // Música de fondo Kevin MacLeod
 var bgTracks = ['New Friendly','Radio Martini','Shiny Tech','Rocket','Chee Zee Cave'];
 var bgAudio = new Audio();
-bgAudio.volume = 0.35;
+bgAudio.volume = 0.15;
+function syncBgVolume(v) { bgAudio.volume = Math.min(1, Math.max(0, v)); }
 var bgOn = false;
 function bgNext() {
   var t = bgTracks[Math.floor(Math.random() * bgTracks.length)];
@@ -395,6 +396,7 @@ document.addEventListener('DOMContentLoaded', function() {
     videoVolume = Math.round(hoverVolume * 100);
 
     volumeSlider.addEventListener('input', function(e) {
+      syncBgVolume(parseFloat(e.target.value));
       hoverVolume = parseFloat(e.target.value);
       videoVolume = Math.round(hoverVolume * 100);
       ytPlayers.forEach(function(player) {
