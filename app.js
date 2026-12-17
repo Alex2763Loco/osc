@@ -9,6 +9,8 @@ function bgNext() {
   var t = bgTracks[Math.floor(Math.random() * bgTracks.length)];
   bgAudio.src = 'https://incompetech.com/music/royalty-free/mp3-royaltyfree/' + encodeURIComponent(t) + '.mp3';
   bgAudio.play();
+  var np = document.getElementById('now-playing');
+  if (np) { np.textContent = '🎧 Ahora sonando: ' + t; np.style.display = 'block'; }
 }
 bgAudio.addEventListener('ended', function() { if (bgOn) bgNext(); });
 function stopBgMusic() {
@@ -17,6 +19,8 @@ function stopBgMusic() {
   bgAudio.pause();
   var b = document.getElementById('bg-music-btn');
   if (b) b.textContent = '🎵 Música de fondo: OFF';
+  var np = document.getElementById('now-playing');
+  if (np) { np.textContent = ''; np.style.display = 'none'; }
 }
 document.addEventListener('DOMContentLoaded', function() {
   var btn = document.getElementById('bg-music-btn');
