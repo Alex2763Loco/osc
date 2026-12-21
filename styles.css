@@ -413,3 +413,19 @@ header p {
     grid-template-columns: 1fr;
   }
 }
+
+
+/* Botón + para mostrar/ocultar filtros extra */
+.filter-container .extra-filter {
+  display: none;
+}
+
+.filter-container.expanded .extra-filter {
+  display: inline-block;
+}
+
+.more-filters-btn {
+  min-width: 42px;
+  font-size: 1.1rem;
+  line-height: 1;
+}

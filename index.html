@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>WOTOSC</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=2">
 
   <!-- Scripts de Firebase obligatorios (v8 compat) -->
   <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
@@ -100,35 +100,36 @@
       <button class="filter-btn" data-show="BFM">BFM</button>
       <button class="filter-btn" data-show="BURNER">BURNER</button>
       <button class="filter-btn" data-show="BFPOR">BFPOR</button>
-            <button class="filter-btn" data-show="OBS">OBS</button>
-            <button class="filter-btn" data-show="BFC">BFC</button>
-            <button class="filter-btn" data-show="TDOS">TDOS</button>
-            <button class="filter-btn" data-show="BOTO">BOTO</button>
-            <button class="filter-btn" data-show="OI">OI</button>
-            <button class="filter-btn" data-show="BFG">BFG</button>
-            <button class="filter-btn" data-show="5SOS">5SOS</button>
-            <button class="filter-btn" data-show="LOTS">LOTS</button>
-            <button class="filter-btn" data-show="EE">EE</button>
-            <button class="filter-btn" data-show="VOO">VOO</button>
-            <button class="filter-btn" data-show="AIB">AIB</button>
-            <button class="filter-btn" data-show="PPT1">PPT1</button>
-            <button class="filter-btn" data-show="CTW">CTW</button>
-            <button class="filter-btn" data-show="OLD">OLD</button>
-            <button class="filter-btn" data-show="OTA">OTA</button>
-            <button class="filter-btn" data-show="OU">OU</button>
-            <button class="filter-btn" data-show="SS">SS</button>
-            <button class="filter-btn" data-show="OSO">OSO</button>
-            <button class="filter-btn" data-show="BFLH">BFLH</button>
-            <button class="filter-btn" data-show="OO">OO</button>
-            <button class="filter-btn" data-show="OM">OM</button>
-            <button class="filter-btn" data-show="AFSC">AFSC</button>
+      <button class="filter-btn more-filters-btn" id="more-filters-btn" title="Mostrar más filtros">+</button>
+            <button class="filter-btn extra-filter" data-show="OBS">OBS</button>
+            <button class="filter-btn extra-filter" data-show="BFC">BFC</button>
+            <button class="filter-btn extra-filter" data-show="TDOS">TDOS</button>
+            <button class="filter-btn extra-filter" data-show="BOTO">BOTO</button>
+            <button class="filter-btn extra-filter" data-show="OI">OI</button>
+            <button class="filter-btn extra-filter" data-show="BFG">BFG</button>
+            <button class="filter-btn extra-filter" data-show="5SOS">5SOS</button>
+            <button class="filter-btn extra-filter" data-show="LOTS">LOTS</button>
+            <button class="filter-btn extra-filter" data-show="EE">EE</button>
+            <button class="filter-btn extra-filter" data-show="VOO">VOO</button>
+            <button class="filter-btn extra-filter" data-show="AIB">AIB</button>
+            <button class="filter-btn extra-filter" data-show="PPT1">PPT1</button>
+            <button class="filter-btn extra-filter" data-show="CTW">CTW</button>
+            <button class="filter-btn extra-filter" data-show="OLD">OLD</button>
+            <button class="filter-btn extra-filter" data-show="OTA">OTA</button>
+            <button class="filter-btn extra-filter" data-show="OU">OU</button>
+            <button class="filter-btn extra-filter" data-show="SS">SS</button>
+            <button class="filter-btn extra-filter" data-show="OSO">OSO</button>
+            <button class="filter-btn extra-filter" data-show="BFLH">BFLH</button>
+            <button class="filter-btn extra-filter" data-show="OO">OO</button>
+            <button class="filter-btn extra-filter" data-show="OM">OM</button>
+            <button class="filter-btn extra-filter" data-show="AFSC">AFSC</button>
     </div>
   </div>
 
   <main id="episodes-container" class="grid-container">
   </main>
 
-  <script src="app.js?v=99"></script>
+  <script src="app.js?v=100"></script>
   <div id="now-playing" style="position:fixed;left:16px;bottom:16px;background:rgba(0,0,0,0.8);color:#fff;padding:8px 14px;border-radius:999px;font-size:0.85rem;display:none;z-index:9999;"></div>
 </body>
 </html>

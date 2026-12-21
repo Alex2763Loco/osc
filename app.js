@@ -470,7 +470,18 @@ document.addEventListener('DOMContentLoaded', function() {
     });
   }
 
-  var filterButtons = document.querySelectorAll('.filter-btn');
+  var moreFiltersBtn = document.getElementById('more-filters-btn');
+  if (moreFiltersBtn) {
+    moreFiltersBtn.addEventListener('mouseenter', playGuiHoverSound);
+    moreFiltersBtn.addEventListener('click', function() {
+      var container = document.querySelector('.filter-container');
+      var expanded = container.classList.toggle('expanded');
+      moreFiltersBtn.textContent = expanded ? '−' : '+';
+      moreFiltersBtn.title = expanded ? 'Ocultar filtros' : 'Mostrar más filtros';
+    });
+  }
+
+  var filterButtons = document.querySelectorAll('.filter-btn[data-show]');
   filterButtons.forEach(function(button) {
     button.addEventListener('mouseenter', playGuiHoverSound);
     button.addEventListener('click', function() {
