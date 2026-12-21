@@ -429,3 +429,46 @@ header p {
   font-size: 1.1rem;
   line-height: 1;
 }
+
+/* Animación en cascada: cada filtro se desliza dejando rastro */
+@keyframes filter-slide-in {
+  0% {
+    opacity: 0;
+    transform: translateX(-26px) scale(0.75);
+    filter: blur(3px);
+    box-shadow: -18px 0 18px rgba(0, 255, 102, 0.45);
+  }
+  60% {
+    opacity: 1;
+    filter: blur(0);
+    box-shadow: -8px 0 12px rgba(0, 255, 102, 0.25);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+    filter: blur(0);
+    box-shadow: none;
+  }
+}
+
+@keyframes filter-slide-out {
+  0% {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+    filter: blur(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-26px) scale(0.75);
+    filter: blur(3px);
+    box-shadow: -18px 0 18px rgba(0, 255, 102, 0.45);
+  }
+}
+
+.filter-container .extra-filter.slide-in {
+  animation: filter-slide-in 0.38s cubic-bezier(0.175, 0.885, 0.32, 1.275) both;
+}
+
+.filter-container .extra-filter.slide-out {
+  animation: filter-slide-out 0.28s ease-in both;
+}

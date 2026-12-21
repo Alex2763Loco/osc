@@ -472,12 +472,50 @@ document.addEventListener('DOMContentLoaded', function() {
 
   var moreFiltersBtn = document.getElementById('more-filters-btn');
   if (moreFiltersBtn) {
+    var filtersAnimating = false;
     moreFiltersBtn.addEventListener('mouseenter', playGuiHoverSound);
     moreFiltersBtn.addEventListener('click', function() {
+      if (filtersAnimating) return;
       var container = document.querySelector('.filter-container');
-      var expanded = container.classList.toggle('expanded');
-      moreFiltersBtn.textContent = expanded ? '−' : '+';
-      moreFiltersBtn.title = expanded ? 'Ocultar filtros' : 'Mostrar más filtros';
+      var extras = container.querySelectorAll('.extra-filter');
+      var expanded = container.classList.contains('expanded');
+      filtersAnimating = true;
+      if (!expanded) {
+        container.appendChild(moreFiltersBtn);
+        container.classList.add('expanded');
+        moreFiltersBtn.textContent = '−';
+        moreFiltersBtn.title = 'Ocultar filtros';
+        extras.forEach(function(btn, i) {
+          btn.classList.remove('slide-out');
+          btn.style.animationDelay = (i * 45) + 'ms';
+          btn.classList.add('slide-in');
+        });
+        setTimeout(function() {
+          extras.forEach(function(btn) {
+            btn.classList.remove('slide-in');
+            btn.style.animationDelay = '';
+          });
+          filtersAnimating = false;
+        }, extras.length * 45 + 420);
+      } else {
+        moreFiltersBtn.textContent = '+';
+        moreFiltersBtn.title = 'Mostrar más filtros';
+        extras.forEach(function(btn, i) {
+          btn.classList.remove('slide-in');
+          btn.style.animationDelay = ((extras.length - 1 - i) * 30) + 'ms';
+          btn.classList.add('slide-out');
+        });
+        setTimeout(function() {
+          container.classList.remove('expanded');
+          var bfporBtn = container.querySelector('[data-show="BFPOR"]');
+          container.insertBefore(moreFiltersBtn, bfporBtn.nextSibling);
+          extras.forEach(function(btn) {
+            btn.classList.remove('slide-out');
+            btn.style.animationDelay = '';
+          });
+          filtersAnimating = false;
+        }, extras.length * 30 + 320);
+      }
     });
   }
 
