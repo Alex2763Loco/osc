@@ -155,10 +155,13 @@ function saveFavorites(id, starElement) {
     starElement.textContent = '☆';
   }
 
+  var favsTs = Date.now();
   localStorage.setItem('osc_favs', JSON.stringify(favoriteIds));
+  localStorage.setItem('osc_favs_ts', String(favsTs));
   if (currentUser) {
     db.collection('users').doc(currentUser.uid).set({
-      favorites: favoriteIds
+      favorites: favoriteIds,
+      favoritesUpdatedAt: favsTs
     }, { merge: true }).catch(function(err) {
       console.error('Error guardando favoritos en la nube:', err);
     });
@@ -440,16 +443,28 @@ document.addEventListener('DOMContentLoaded', function() {
       var localFavs = JSON.parse(localStorage.getItem('osc_favs') || '[]');
       db.collection('users').doc(user.uid).get().then(function(doc) {
         if (doc.exists) {
-          if (doc.data().favorites) {
-            var cloudFavs = doc.data().favorites;
-            favoriteIds = Array.from(new Set(localFavs.concat(cloudFavs).concat(favoriteIds)));
-          } else {
-            favoriteIds = Array.from(new Set(localFavs.concat(favoriteIds)));
+          // Gana la lista mas reciente (local vs nube), para que borrar
+          // un favorito no resucite al recargar.
+          var localTs = parseInt(localStorage.getItem('osc_favs_ts') || '0', 10);
+          var cloudTs = doc.data().favoritesUpdatedAt || 0;
+          var hasLocal = localStorage.getItem('osc_favs') !== null;
+          if (doc.data().favorites && cloudTs > localTs) {
+            favoriteIds = doc.data().favorites;
+            localStorage.setItem('osc_favs', JSON.stringify(favoriteIds));
+            localStorage.setItem('osc_favs_ts', String(cloudTs));
+          } else if (hasLocal || localTs > 0) {
+            favoriteIds = localFavs;
+            var syncTs = localTs || Date.now();
+            localStorage.setItem('osc_favs_ts', String(syncTs));
+            db.collection('users').doc(user.uid).set({
+              favorites: favoriteIds, favoritesUpdatedAt: syncTs
+            }, { merge: true }).catch(function(err) {
+              console.error('Error guardando favoritos en la nube:', err);
+            });
+          } else if (doc.data().favorites) {
+            favoriteIds = doc.data().favorites;
+            localStorage.setItem('osc_favs', JSON.stringify(favoriteIds));
           }
-          localStorage.setItem('osc_favs', JSON.stringify(favoriteIds));
-          db.collection('users').doc(user.uid).set({ favorites: favoriteIds }, { merge: true }).catch(function(err) {
-            console.error('Error guardando favoritos en la nube:', err);
-          });
           if (doc.data().displayName) {
             localStorage.setItem('custom_display_name', doc.data().displayName);
           }
