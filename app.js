@@ -80,7 +80,11 @@ function initAudio() {
   }
 }
 
+var lastPopSound = 0;
 function playGuiHoverSound() {
+  var nowMs = Date.now();
+  if (nowMs - lastPopSound < 90) return; // anti doble-pop
+  lastPopSound = nowMs;
   try {
     if (!audioCtx || audioCtx.state !== 'running') return;
     var osc = audioCtx.createOscillator();
@@ -777,3 +781,12 @@ document.addEventListener('DOMContentLoaded', function() {
     window.renderContinueWatching();
   });
 })();
+
+
+/* Pop para TODOS los botones presionables (hover) */
+document.addEventListener('mouseover', function(e) {
+  var el = e.target.closest ? e.target.closest('button, summary, a, .thumb-container, .continue-thumb') : null;
+  if (!el) return;
+  if (el.contains(e.relatedTarget)) return; // ya estabamos dentro
+  playGuiHoverSound();
+});
