@@ -58,6 +58,7 @@ var allEpisodes = [];
 var currentFilter = 'all';
 var searchQuery = '';
 var favoriteIds = [];
+try { favoriteIds = JSON.parse(localStorage.getItem('osc_favs') || '[]'); } catch(e) { favoriteIds = []; }
 var watchedIds = JSON.parse(localStorage.getItem('osc_watched') || '[]');
 var currentUser = null;
 var audioCtx = null;
@@ -154,12 +155,13 @@ function saveFavorites(id, starElement) {
     starElement.textContent = '☆';
   }
 
+  localStorage.setItem('osc_favs', JSON.stringify(favoriteIds));
   if (currentUser) {
     db.collection('users').doc(currentUser.uid).set({
       favorites: favoriteIds
-    }, { merge: true });
-  } else {
-    localStorage.setItem('osc_favs', JSON.stringify(favoriteIds));
+    }, { merge: true }).catch(function(err) {
+      console.error('Error guardando favoritos en la nube:', err);
+    });
   }
 
   if (currentFilter === 'favs') {
@@ -440,16 +442,20 @@ document.addEventListener('DOMContentLoaded', function() {
         if (doc.exists) {
           if (doc.data().favorites) {
             var cloudFavs = doc.data().favorites;
-            favoriteIds = Array.from(new Set(localFavs.concat(cloudFavs)));
-            db.collection('users').doc(user.uid).set({ favorites: favoriteIds }, { merge: true });
+            favoriteIds = Array.from(new Set(localFavs.concat(cloudFavs).concat(favoriteIds)));
           } else {
-            favoriteIds = localFavs;
+            favoriteIds = Array.from(new Set(localFavs.concat(favoriteIds)));
           }
+          localStorage.setItem('osc_favs', JSON.stringify(favoriteIds));
+          db.collection('users').doc(user.uid).set({ favorites: favoriteIds }, { merge: true }).catch(function(err) {
+            console.error('Error guardando favoritos en la nube:', err);
+          });
           if (doc.data().displayName) {
             localStorage.setItem('custom_display_name', doc.data().displayName);
           }
         } else {
-          favoriteIds = localFavs;
+          favoriteIds = Array.from(new Set(localFavs.concat(favoriteIds)));
+          localStorage.setItem('osc_favs', JSON.stringify(favoriteIds));
         }
         applyFilters();
         updateSidebarUserUI();
