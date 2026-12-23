@@ -5,7 +5,7 @@ anything but doing my homework.
 
 > *"It's like a fast server so you don't wait 27.63 hours for clicking a button!"* - match ⚡
 
-**Versión 4.0** · **650 episodios** · **34 filtros de show** · Actualizado el 22 de diciembre de 2026
+**Versión 4.0** · **651 episodios** · **34 filtros de show** · Actualizado el 22 de diciembre de 2026
 
 🌐 **Web:** https://alex2763loco.github.io/osc/
 
@@ -18,7 +18,7 @@ anything but doing my homework.
 * ✅ **Vistos:** Marca los episodios que ya viste para no perder la cuenta.
 * 🔢 **Contador de episodios:** Mira cuántos episodios hay en total y por show, desde el menú.
 * 🎵 **Música de fondo:** 5 canciones de Kevin MacLeod servidas desde el repo (New Friendly, Radio Martini, Shiny Tech, Rocket y Chee Zee Cave). Arranca en OFF, se prende desde el menú, muestra qué canción suena y se detiene cuando reproduces un episodio.
-* 🚀 **Anti-lag:** Las miniaturas cargan primero y el video de YouTube solo se abre cuando le das clic. Nada de 650 reproductores peleando a la vez.
+* 🚀 **Anti-lag:** Las miniaturas cargan primero y el video de YouTube solo se abre cuando le das clic. Nada de 651 reproductores peleando a la vez.
 * 🧹 **Anti-caché:** La lista de episodios siempre se carga fresca, sin tener que darle Ctrl+Shift+R.
 * 🌓 **Modo claro / oscuro:** Cambia el tema visual con un solo clic.
 * 📱 **Diseño responsivo:** Optimizado para pantallas de PC, tablets y celulares.
@@ -27,7 +27,7 @@ anything but doing my homework.
 ---
 
 ## 🚀 Proyectos incluidos
-* **BFDI** (Battle for Dream Island) — 122 episodios: BFDI, BFDIA, IDFB, BFB, TPOT y BFDIE
+* **BFDI** (Battle for Dream Island) — 123 episodios: BFDI, BFDIA, IDFB, BFB, TPOT y BFDIE
 * **TDOS** (The Daily Object Show) — 69 episodios
 * **II** (Inanimate Insanity) — 65 episodios
 * **EE** (Excellent Entities, Extraordinarily Excellent Entities y THREEEE) — 34 episodios
@@ -62,7 +62,7 @@ anything but doing my homework.
 * **OM** (Object Madness) — 2 episodios
 * **AFSC** (After Schooligans) — 2 episodios
 
-*y MÁS!!!* (bueno, por ahora eso es todo. Son 650, tranqui)
+*y MÁS!!!* (bueno, por ahora eso es todo. Son 651, tranqui)
 
 ---
 
@@ -79,7 +79,7 @@ anything but doing my homework.
 * **1.0** — julio 2026
 * **2.0** — julio 2026
 * **3.0** — septiembre 2026
-* **4.0** — diciembre 2026: de 17 a 274 episodios en un día 🔥, y luego a 650 el 19 de diciembre. El 21 de diciembre llegó el botón **+** de filtros en cascada.
+* **4.0** — diciembre 2026: de 17 a 274 episodios en un día 🔥, y luego a 650 el 19 de diciembre. El 21 de diciembre llegó el botón **+** de filtros en cascada, y el 22 de diciembre volvió IDFB con IDFB 2: It's Been a While, episodio 651 🔥
 
 > *"lo mejor NO me sobre explotaron!"* Gemini
 
