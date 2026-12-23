@@ -364,6 +364,8 @@ function renderEpisodes(episodesToRender) {
 
     var thumb = card.querySelector('.thumb-container');
     thumb.addEventListener('click', function() {
+      try { localStorage.setItem('osc_last', JSON.stringify({title: ep.title, show: ep.show, youtubeId: ep.youtubeId})); } catch(e) {}
+      if (window.renderContinueWatching) window.renderContinueWatching();
       stopBgMusic();
       var iframeId = 'yt-player-' + (playerIdCounter++);
       var origin = encodeURIComponent(window.location.origin);
@@ -559,3 +561,219 @@ document.addEventListener('DOMContentLoaded', function() {
       console.error('Error al cargar episodios:', error);
     });
 });
+
+
+/* ============================================================
+   Reloj, festejos por pais/mundiales y Continuar viendo
+   ============================================================ */
+(function() {
+  // ---------- Continuar viendo ----------
+  window.renderContinueWatching = function() {
+    var box = document.getElementById('continue-watching');
+    if (!box) return;
+    var last = null;
+    try { last = JSON.parse(localStorage.getItem('osc_last') || 'null'); } catch(e) {}
+    if (!last || !last.youtubeId) { box.hidden = true; box.innerHTML = ''; return; }
+    box.hidden = false;
+    box.innerHTML =
+      '<h2>▶ Continuar viendo</h2>' +
+      '<div class="continue-card">' +
+        '<div class="continue-thumb" title="Reproducir">' +
+          '<img loading="lazy" src="https://i.ytimg.com/vi/' + last.youtubeId + '/hqdefault.jpg" alt="">' +
+          '<div class="continue-play">▶</div>' +
+        '</div>' +
+        '<div class="continue-info"><strong>' + last.title + '</strong>' +
+        '<span>El último episodio que reprodujiste en wotOSC</span></div>' +
+      '</div>';
+    box.querySelector('.continue-thumb').addEventListener('click', function() {
+      var iframe = document.createElement('iframe');
+      iframe.className = 'yt-embed continue-embed';
+      iframe.src = 'https://www.youtube.com/embed/' + last.youtubeId +
+        '?enablejsapi=1&autoplay=1&origin=' + encodeURIComponent(window.location.origin);
+      iframe.title = last.title;
+      iframe.setAttribute('frameborder', '0');
+      iframe.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture');
+      iframe.setAttribute('allowfullscreen', '');
+      this.replaceWith(iframe);
+    });
+  };
+
+  // ---------- Pais del visitante (zona horaria, sin GPS) ----------
+  var TZ_COUNTRY = [
+    [/^America\/(Mexico_City|Tijuana|Monterrey|Mazatlan|Chihuahua|Hermosillo|Cancun|Merida|Bahia_Banderas|Ciudad_Juarez)$/, 'MX'],
+    [/^America\/(New_York|Chicago|Denver|Los_Angeles|Phoenix|Anchorage|Detroit|Boise|Juneau|Sitka|Nome|Yakutat)$|^America\/(Indiana|Kentucky|North_Dakota)\//, 'US'],
+    [/^Pacific\/Honolulu$/, 'US'],
+    [/^Europe\/Madrid$/, 'ES'],
+    [/^America\/(Toronto|Vancouver|Edmonton|Winnipeg|Halifax|Regina|St_Johns|Whitehorse|Yellowknife|Iqaluit)$/, 'CA'],
+    [/^America\/Argentina\/|^America\/(Buenos_Aires|Cordoba|Mendoza)$/, 'AR'],
+    [/^America\/Bogota$/, 'CO'], [/^America\/Santiago$/, 'CL'],
+    [/^America\/Lima$/, 'PE'],
+    [/^America\/(Sao_Paulo|Fortaleza|Recife|Bahia|Belem|Manaus|Cuiaba|Porto_Velho|Boa_Vista|Rio_Branco|Maceio|Araguaina|Campo_Grande|Santarem|Noronha)$/, 'BR'],
+    [/^Europe\/London$/, 'GB'], [/^Europe\/Paris$/, 'FR'],
+    [/^Europe\/Berlin$/, 'DE'], [/^Europe\/Rome$/, 'IT'],
+    [/^Europe\/Lisbon$/, 'PT'], [/^Europe\/Dublin$/, 'IE'],
+    [/^Asia\/Tokyo$/, 'JP'], [/^Asia\/Seoul$/, 'KR'],
+    [/^Asia\/(Kolkata|Calcutta)$/, 'IN'],
+    [/^Australia\//, 'AU'], [/^Pacific\/Auckland$/, 'NZ'],
+    [/^America\/Caracas$/, 'VE'], [/^America\/Guayaquil$/, 'EC'],
+    [/^America\/Guatemala$/, 'GT'], [/^America\/Havana$/, 'CU'],
+    [/^America\/Santo_Domingo$/, 'DO'], [/^America\/Puerto_Rico$/, 'PR'],
+    [/^America\/Montevideo$/, 'UY'], [/^America\/Asuncion$/, 'PY'],
+    [/^America\/La_Paz$/, 'BO'], [/^America\/Costa_Rica$/, 'CR'],
+    [/^America\/Panama$/, 'PA'], [/^America\/Tegucigalpa$/, 'HN'],
+    [/^America\/El_Salvador$/, 'SV'], [/^America\/Managua$/, 'NI']
+  ];
+  function detectCountry() {
+    try {
+      var tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+      for (var i = 0; i < TZ_COUNTRY.length; i++) {
+        if (TZ_COUNTRY[i][0].test(tz)) return TZ_COUNTRY[i][1];
+      }
+    } catch(e) {}
+    var lang = (navigator.language || '').split('-');
+    return lang.length > 1 ? lang[1].toUpperCase() : '';
+  }
+
+  // ---------- Festejos nacionales (solo en su pais) ----------
+  // clave MM-DD -> [nombre, emojis que caen, color]
+  var NATIONAL = {
+    MX: {'09-16':['¡Feliz Día de la Independencia!','🎉🟢⚪🔴','#00c853'],
+         '11-01':['Día de Muertos','🌼💀🕯️','#ff9100'],
+         '11-02':['Día de Muertos','🌼💀🕯️','#ff9100'],
+         '11-20':['Día de la Revolución Mexicana','🇲🇽🎉','#00c853'],
+         '12-28':['Día de los Inocentes','🤡😂','#ff4081'],
+         '05-10':['Día de las Madres','💐🌸','#ff4081']},
+    US: {'07-04':['Happy Independence Day!','🎆⭐🇺🇸','#448aff']},
+    ES: {'10-12':['¡Feliz Fiesta Nacional!','🇪🇸🎉','#ff3d00']},
+    AR: {'07-09':['¡Feliz Día de la Independencia!','🇦🇷🎉','#40c4ff'],
+         '05-25':['¡Feliz Día de la Patria!','🇦🇷🎉','#40c4ff']},
+    CO: {'07-20':['¡Feliz Día de la Independencia!','🇨🇴🎉','#ffd600'],
+         '08-07':['Batalla de Boyacá','🇨🇴🎉','#ffd600']},
+    CL: {'09-18':['¡Felices Fiestas Patrias!','🇨🇱🎉','#ff5252'],
+         '09-19':['¡Felices Fiestas Patrias!','🇨🇱🎉','#ff5252']},
+    PE: {'07-28':['¡Felices Fiestas Patrias!','🇵🇪🎉','#ff5252']},
+    BR: {'09-07':['Feliz Dia da Independência!','🇧🇷🎉','#00c853']},
+    CA: {'07-01':['Happy Canada Day!','🍁🇨🇦','#ff5252']},
+    GB: {'04-23':['Happy St George\'s Day!','🌹🏴󐁧󐁢󐁥󐁮󐁧󐁿','#ff5252']},
+    FR: {'07-14':['Joyeuse Fête Nationale!','🇫🇷🎆','#448aff']},
+    DE: {'10-03':['Tag der Deutschen Einheit!','🇩🇪🎉','#ffd600']},
+    IT: {'06-02':['Buona Festa della Repubblica!','🇮🇹🎉','#00c853']},
+    PT: {'06-10':['Feliz Dia de Portugal!','🇵🇹🎉','#00c853']},
+    JP: {'02-11':['建国記念の日','🇯🇵🎉','#ff5252'],
+         '05-03':['憲法記念日','🇯🇵🎉','#ff5252']},
+    KR: {'08-15':['광복절','🇰🇷🎉','#448aff']},
+    IN: {'08-15':['Happy Independence Day!','🇮🇳🎉','#ff9100'],
+         '01-26':['Happy Republic Day!','🇮🇳🎉','#ff9100']},
+    AU: {'01-26':['Happy Australia Day!','🇦🇺🎉','#448aff']},
+    NZ: {'02-06':['Happy Waitangi Day!','🇳🇿🎉','#40c4ff']},
+    VE: {'07-05':['¡Feliz Día de la Independencia!','🇻🇪🎉','#ffd600']},
+    EC: {'08-10':['¡Feliz Día de la Independencia!','🇪🇨🎉','#ffd600']},
+    GT: {'09-15':['¡Feliz Día de la Independencia!','🇬🇹🎉','#40c4ff']},
+    CU: {'07-26':['Día de la Rebeldía Nacional','🇨🇺🎉','#ff5252']},
+    DO: {'02-27':['¡Feliz Día de la Independencia!','🇩🇴🎉','#448aff']},
+    UY: {'08-25':['¡Feliz Día de la Independencia!','🇺🇾🎉','#40c4ff']},
+    PY: {'05-14':['¡Feliz Día de la Independencia!','🇵🇾🎉','#ff5252']},
+    BO: {'08-06':['¡Feliz Día de la Independencia!','🇧🇴🎉','#00c853']},
+    CR: {'09-15':['¡Feliz Día de la Independencia!','🇨🇷🎉','#448aff']},
+    PA: {'11-03':['¡Feliz Día de la Independencia!','🇵🇦🎉','#448aff']},
+    HN: {'09-15':['¡Feliz Día de la Independencia!','🇭🇳🎉','#40c4ff']},
+    SV: {'09-15':['¡Feliz Día de la Independencia!','🇸🇻🎉','#448aff']},
+    NI: {'09-15':['¡Feliz Día de la Independencia!','🇳🇮🎉','#40c4ff']}
+  };
+
+  // ---------- Festejos para todo el mundo ----------
+  var WORLD = {
+    '01-01':['¡Feliz Año Nuevo!','🎆🎉✨','#ffd600'],
+    '12-31':['¡Feliz Nochevieja!','🎆🥳✨','#ffd600'],
+    '12-24':['¡Feliz Nochebuena!','🎄❄️⭐','#00e676'],
+    '12-25':['¡Feliz Navidad!','🎄❄️🎁','#00e676'],
+    '02-14':['¡Feliz San Valentín!','❤️💕💖','#ff4081'],
+    '10-31':['¡Feliz Halloween!','🎃👻🦇','#ff9100'],
+    '04-22':['Día de la Madre Tierra','🍃🌍🌱','#00c853'],
+    '04-23':['Día Mundial del Libro','📚📖✨','#40c4ff'],
+    '03-14':['Día de Pi (3.14)','π🥧🔢','#b388ff'],
+    '03-22':['Día Mundial del Agua','💧🌊💙','#29b6f6'],
+    '06-08':['Día Mundial de los Océanos','🌊🐠🫧','#29b6f6'],
+    '06-16':['Día Mundial de las Tortugas Marinas','🐢🌊💚','#00c853'],
+    '07-07':['Día Mundial del Chocolate','🍫🍩✨','#a1887f'],
+    '07-17':['Día Mundial del Emoji','😀🎉📌','#ffd600'],
+    '08-08':['Día Internacional del Gato','🐱🐈😻','#ffab40'],
+    '04-30':['Día Internacional del Jazz','🎷🎵🎶','#b388ff'],
+    '04-21':['Día Mundial de la Creatividad','🎨💡🌈','#ff4081'],
+    '04-01':['Día de las Bromas','🤡😂🎈','#ff4081'],
+    '05-04':['May the 4th be with you','⚔️🌌✨','#ffd600'],
+    '07-22':['¡Aniversario de wotOSC!','🎂🎉📌','#00e676']
+  };
+
+  function easterSunday(year) { // Computus: fecha de Pascua de cada ano
+    var a = year % 19, b = Math.floor(year/100), c = year % 100;
+    var d = Math.floor(b/4), e = b % 4, f = Math.floor((b+8)/25);
+    var g = Math.floor((b-f+1)/3), h = (19*a + b - d - g + 15) % 30;
+    var i = Math.floor(c/4), k = c % 4;
+    var l = (32 + 2*e + 2*i - h - k) % 7;
+    var m = Math.floor((a + 11*h + 22*l) / 451);
+    var month = Math.floor((h + l - 7*m + 114) / 31);
+    var day = ((h + l - 7*m + 114) % 31) + 1;
+    return {month: month, day: day};
+  }
+  function thanksgivingUS(year) { // cuarto jueves de noviembre
+    var d = new Date(year, 10, 1);
+    var offset = (4 - d.getDay() + 7) % 7;
+    return 1 + offset + 21;
+  }
+
+  function todaysCelebration(now) {
+    var key = String(now.getMonth()+1).padStart(2,'0') + '-' + String(now.getDate()).padStart(2,'0');
+    var country = detectCountry();
+    if (country === 'US' && now.getMonth() === 10 && now.getDate() === thanksgivingUS(now.getFullYear())) {
+      return ['Happy Thanksgiving!','🦃🍂🥧','#ff9100'];
+    }
+    var nat = NATIONAL[country];
+    if (nat && nat[key]) return nat[key];
+    var eas = easterSunday(now.getFullYear());
+    if (now.getMonth()+1 === eas.month && now.getDate() === eas.day) {
+      return ['¡Feliz Pascua!','🐰🥚🌸','#f48fb1'];
+    }
+    return WORLD[key] || null;
+  }
+
+  function decorate(celeb) {
+    if (!celeb || document.getElementById('celebration-banner')) return;
+    document.documentElement.style.setProperty('--accent-color', celeb[2]);
+    var banner = document.createElement('div');
+    banner.id = 'celebration-banner';
+    banner.textContent = Array.from(celeb[1])[0] + ' ' + celeb[0];
+    var header = document.querySelector('header');
+    if (header) header.appendChild(banner);
+    var emojis = Array.from(celeb[1]);
+    var layer = document.createElement('div');
+    layer.id = 'celebration-layer';
+    for (var i = 0; i < 36; i++) {
+      var s = document.createElement('span');
+      s.textContent = emojis[i % emojis.length];
+      s.style.left = (Math.random() * 100) + 'vw';
+      s.style.fontSize = (14 + Math.random() * 22) + 'px';
+      s.style.animationDuration = (6 + Math.random() * 8) + 's';
+      s.style.animationDelay = (-Math.random() * 12) + 's';
+      layer.appendChild(s);
+    }
+    document.body.appendChild(layer);
+  }
+
+  // ---------- Reloj esquina superior izquierda ----------
+  function tickClock() {
+    var box = document.getElementById('clock-box');
+    if (!box) return;
+    var now = new Date();
+    var fecha = now.toLocaleDateString('es-MX', {weekday:'long', day:'numeric', month:'long'});
+    var hora = now.toLocaleTimeString('es-MX', {hour:'numeric', minute:'2-digit', second:'2-digit'});
+    box.innerHTML = '<strong>' + hora + '</strong><span>' + fecha + '</span>';
+  }
+
+  document.addEventListener('DOMContentLoaded', function() {
+    tickClock();
+    setInterval(tickClock, 1000);
+    decorate(todaysCelebration(new Date()));
+    window.renderContinueWatching();
+  });
+})();
