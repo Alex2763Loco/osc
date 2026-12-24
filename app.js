@@ -32,6 +32,7 @@ document.addEventListener('DOMContentLoaded', function() {
   btn.addEventListener('click', function() {
     if (bgOn) { stopBgMusic(); }
     else { bgOn = true; btn.textContent = '🎵 Música de fondo: ON'; bgNext(); }
+    localStorage.setItem('osc_music_pref', bgOn ? 'on' : 'off');
   });
 });
 
@@ -62,7 +63,7 @@ try { favoriteIds = JSON.parse(localStorage.getItem('osc_favs') || '[]'); } catc
 var watchedIds = JSON.parse(localStorage.getItem('osc_watched') || '[]');
 var currentUser = null;
 var audioCtx = null;
-var hoverVolume = 0.15;
+var hoverVolume = parseFloat(localStorage.getItem('osc_volume') || '0.15');
 
 // --- Control de volumen para los videos de YouTube ---
 var ytPlayers = [];
@@ -399,6 +400,11 @@ function renderEpisodes(episodesToRender) {
 // Inicializar Aplicación
 document.addEventListener('DOMContentLoaded', function() {
   window.addEventListener('click', initAudio, { once: true });
+  if (localStorage.getItem('osc_music_pref') === 'on') {
+    window.addEventListener('click', function() {
+      if (!bgOn) { bgOn = true; bgNext(); }
+    }, { once: true });
+  }
 
   var toggleBtn = document.getElementById('sidebar-toggle-btn');
   var closeBtn = document.getElementById('sidebar-close-btn');
@@ -411,12 +417,14 @@ document.addEventListener('DOMContentLoaded', function() {
   if (overlay) overlay.addEventListener('click', closeSidebar);
 
   if (volumeSlider) {
+    volumeSlider.value = hoverVolume;
     hoverVolume = parseFloat(volumeSlider.value);
     videoVolume = Math.round(hoverVolume * 100);
 
     volumeSlider.addEventListener('input', function(e) {
       syncBgVolume(parseFloat(e.target.value));
       hoverVolume = parseFloat(e.target.value);
+      localStorage.setItem('osc_volume', e.target.value);
       videoVolume = Math.round(hoverVolume * 100);
       ytPlayers.forEach(function(player) {
         try {
@@ -561,15 +569,22 @@ document.addEventListener('DOMContentLoaded', function() {
 
   var themeToggle = document.getElementById('theme-toggle');
   if (themeToggle) {
+    if (localStorage.getItem('osc_theme') === 'light') {
+      document.documentElement.setAttribute('data-theme', 'light');
+      themeToggle.textContent = '🌙 Modo Oscuro';
+    }
     themeToggle.addEventListener('click', function() {
       var currentTheme = document.documentElement.getAttribute('data-theme');
       if (currentTheme === 'light') {
         document.documentElement.setAttribute('data-theme', 'dark');
+        localStorage.setItem('osc_theme', 'dark');
         themeToggle.textContent = '☀️ Modo Claro';
       } else {
         document.documentElement.setAttribute('data-theme', 'light');
+        localStorage.setItem('osc_theme', 'light');
         themeToggle.textContent = '🌙 Modo Oscuro';
       }
+      if (window.applyLang) window.applyLang();
     });
   }
 

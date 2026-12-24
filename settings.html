@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Configuración · WOTOSC</title>
+<link rel="icon" href="data:,">
+<style>
+  :root{--bg:#0f0f12;--card:#1b1b21;--text:#f2f2f5;--muted:#a1a1aa;--accent:#00e676;--border:#2c2c35;--btn:#26262f}
+  html[data-theme="light"]{--bg:#f4f4f7;--card:#ffffff;--text:#17171c;--muted:#5b5b66;--border:#dcdce4;--btn:#ececf2}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif;padding:24px 16px 48px}
+  .wrap{max-width:760px;margin:0 auto}
+  .back{display:inline-block;color:var(--accent);text-decoration:none;font-weight:bold;margin-bottom:14px}
+  h1{margin:0 0 4px}.sub{color:var(--muted);margin:0 0 24px}
+  section{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:18px;margin-bottom:16px}
+  section h2{margin:0 0 14px;font-size:1.1rem;color:var(--accent)}
+  .row{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:10px 0;border-top:1px solid var(--border)}
+  .row:first-of-type{border-top:none}
+  .row p{margin:2px 0 0;color:var(--muted);font-size:.85rem}
+  button{background:var(--btn);color:var(--text);border:1px solid var(--border);border-radius:999px;
+    padding:9px 18px;font-weight:bold;cursor:pointer;white-space:nowrap}
+  button:hover{border-color:var(--accent);color:var(--accent)}
+  input[type=range]{width:180px;cursor:pointer}
+  .stat{font-weight:bold;color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="./" id="back-link">← Volver a wotOSC</a>
+  <h1 id="title">⚙️ Configuración</h1>
+  <p class="sub" id="subtitle">Todo se guarda en tu navegador automáticamente.</p>
+
+  <section>
+    <h2 id="h-appearance">🎨 Apariencia</h2>
+    <div class="row"><div><strong id="t-theme">Tema</strong><p id="d-theme">Claro u oscuro</p></div>
+      <button id="theme-btn">☀️ Modo Claro</button></div>
+    <div class="row"><div><strong id="t-effects">Efectos de festejos</strong><p id="d-effects">Emojis cayendo y letrero en días de festejo</p></div>
+      <button id="effects-btn">✨ Quitar efectos</button></div>
+    <div class="row"><div><strong id="t-lang">Idioma</strong><p id="d-lang">Español o inglés</p></div>
+      <button id="lang-btn">🌐 Language: Español</button></div>
+  </section>
+
+  <section>
+    <h2 id="h-sound">🔊 Sonido</h2>
+    <div class="row"><div><strong id="t-volume">Volumen de interfaz</strong><p id="d-volume">El «pop» de los botones y los videos</p></div>
+      <input type="range" id="volume" min="0" max="1" step="0.05" value="0.15"></div>
+    <div class="row"><div><strong id="t-music">Música de fondo</strong><p id="d-music">Kevin MacLeod, suena al entrar a wotOSC</p></div>
+      <button id="music-btn">🎵 OFF</button></div>
+  </section>
+
+  <section>
+    <h2 id="h-activity">📊 Tu actividad</h2>
+    <div class="row"><span id="t-favs">⭐ Favoritos</span><span class="stat" id="stat-favs">0</span></div>
+    <div class="row"><span id="t-watched">✅ Episodios vistos</span><span class="stat" id="stat-watched">0</span></div>
+    <div class="row"><span id="t-last">▶ Continuar viendo</span><span class="stat" id="stat-last">—</span></div>
+  </section>
+
+  <section>
+    <h2 id="h-about">📌 Acerca de wotOSC</h2>
+    <div class="row"><span id="t-total">Episodios en el catálogo</span><span class="stat" id="stat-total">…</span></div>
+    <div class="row"><span id="t-version">Versión</span><span class="stat">4.0</span></div>
+  </section>
+</div>
+<script>
+(function(){
+  var lang = localStorage.getItem('osc_lang') || 'es';
+  var T = {
+    es:{back:'← Volver a wotOSC',title:'⚙️ Configuración',subtitle:'Todo se guarda en tu navegador automáticamente.',
+      appearance:'🎨 Apariencia',theme:'Tema',dTheme:'Claro u oscuro',themeLight:'☀️ Modo Claro',themeDark:'🌙 Modo Oscuro',
+      effects:'Efectos de festejos',dEffects:'Emojis cayendo y letrero en días de festejo',
+      effectsOff:'✨ Quitar efectos',effectsOn:'✨ Poner efectos',
+      lang:'Idioma',dLang:'Español o inglés',langBtn:'🌐 Language: Español',
+      sound:'🔊 Sonido',volume:'Volumen de interfaz',dVolume:'El «pop» de los botones y los videos',
+      music:'Música de fondo',dMusic:'Kevin MacLeod, suena al entrar a wotOSC',
+      activity:'📊 Tu actividad',favs:'⭐ Favoritos',watched:'✅ Episodios vistos',last:'▶ Continuar viendo',
+      about:'📌 Acerca de wotOSC',total:'Episodios en el catálogo',version:'Versión'},
+    en:{back:'← Back to wotOSC',title:'⚙️ Settings',subtitle:'Everything is saved in your browser automatically.',
+      appearance:'🎨 Appearance',theme:'Theme',dTheme:'Light or dark',themeLight:'☀️ Light Mode',themeDark:'🌙 Dark Mode',
+      effects:'Celebration effects',dEffects:'Falling emojis and banner on celebration days',
+      effectsOff:'✨ Remove effects',effectsOn:'✨ Add effects',
+      lang:'Language',dLang:'Spanish or English',langBtn:'🌐 Idioma: English',
+      sound:'🔊 Sound',volume:'Interface volume',dVolume:'The button «pop» and videos',
+      music:'Background music',dMusic:'Kevin MacLeod, plays when you enter wotOSC',
+      activity:'📊 Your activity',favs:'⭐ Favorites',watched:'✅ Watched episodes',last:'▶ Continue watching',
+      about:'📌 About wotOSC',total:'Episodes in the catalog',version:'Version'}
+  };
+  function $(id){return document.getElementById(id);}
+  function applyTheme(){
+    var theme = localStorage.getItem('osc_theme') || 'dark';
+    document.documentElement.setAttribute('data-theme', theme);
+    $('theme-btn').textContent = theme === 'light' ? T[lang].themeDark : T[lang].themeLight;
+  }
+  function applyTexts(){
+    var t = T[lang];
+    document.documentElement.lang = lang;
+    $('back-link').textContent=t.back; $('title').textContent=t.title; $('subtitle').textContent=t.subtitle;
+    $('h-appearance').textContent=t.appearance; $('t-theme').textContent=t.theme; $('d-theme').textContent=t.dTheme;
+    $('t-effects').textContent=t.effects; $('d-effects').textContent=t.dEffects;
+    $('t-lang').textContent=t.lang; $('d-lang').textContent=t.dLang; $('lang-btn').textContent=t.langBtn;
+    $('h-sound').textContent=t.sound; $('t-volume').textContent=t.volume; $('d-volume').textContent=t.dVolume;
+    $('t-music').textContent=t.music; $('d-music').textContent=t.dMusic;
+    $('h-activity').textContent=t.activity; $('t-favs').textContent=t.favs;
+    $('t-watched').textContent=t.watched; $('t-last').textContent=t.last;
+    $('h-about').textContent=t.about; $('t-total').textContent=t.total; $('t-version').textContent=t.version;
+    $('effects-btn').textContent = localStorage.getItem('osc_effects')==='off' ? t.effectsOn : t.effectsOff;
+    $('music-btn').textContent = '🎵 ' + (localStorage.getItem('osc_music_pref')==='on' ? 'ON' : 'OFF');
+    applyTheme();
+  }
+  $('theme-btn').addEventListener('click', function(){
+    var cur = localStorage.getItem('osc_theme') || 'dark';
+    localStorage.setItem('osc_theme', cur === 'light' ? 'dark' : 'light');
+    applyTheme();
+  });
+  $('effects-btn').addEventListener('click', function(){
+    if (localStorage.getItem('osc_effects') === 'off') localStorage.removeItem('osc_effects');
+    else localStorage.setItem('osc_effects', 'off');
+    applyTexts();
+  });
+  $('lang-btn').addEventListener('click', function(){
+    lang = lang === 'en' ? 'es' : 'en';
+    localStorage.setItem('osc_lang', lang);
+    applyTexts();
+  });
+  var vol = $('volume');
+  vol.value = localStorage.getItem('osc_volume') || '0.15';
+  vol.addEventListener('input', function(){ localStorage.setItem('osc_volume', vol.value); });
+  $('music-btn').addEventListener('click', function(){
+    var on = localStorage.getItem('osc_music_pref') === 'on';
+    localStorage.setItem('osc_music_pref', on ? 'off' : 'on');
+    applyTexts();
+  });
+  try { $('stat-favs').textContent = JSON.parse(localStorage.getItem('osc_favs')||'[]').length; } catch(e){}
+  try { $('stat-watched').textContent = JSON.parse(localStorage.getItem('osc_watched')||'[]').length; } catch(e){}
+  try {
+    var last = JSON.parse(localStorage.getItem('osc_last')||'null');
+    if (last && last.title) $('stat-last').textContent = last.title;
+  } catch(e){}
+  fetch('episodes.json?v=' + Date.now(), {cache:'no-store'})
+    .then(function(r){return r.json();})
+    .then(function(eps){ $('stat-total').textContent = eps.length; })
+    .catch(function(){});
+  applyTexts();
+})();
+</script>
+</body>
+</html>
