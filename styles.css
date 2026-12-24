@@ -383,6 +383,7 @@ header p {
 }
 
 .sidebar-option-btn {
+  box-sizing: border-box;
   width: 100%;
   padding: 10px 12px;
   background: var(--btn-bg);
