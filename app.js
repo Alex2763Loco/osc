@@ -1,5 +1,5 @@
 // Primera visita: a la pagina de login (como Roblox)
-if (!localStorage.getItem('osc_entered')) {
+if (!localStorage.getItem('osc_entered') && !/googlebot|bingbot|duckduckbot/i.test(navigator.userAgent)) {
   window.location.replace('login.html');
 }
 
