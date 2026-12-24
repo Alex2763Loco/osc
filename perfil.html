@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Perfil · WOTOSC</title><link rel="icon" href="data:,">
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+<style>
+:root{--bg:#0f0f12;--card:#1b1b21;--text:#f2f2f5;--muted:#a1a1aa;--accent:#00e676;--border:#2c2c35;--btn:#26262f}
+html[data-theme="light"]{--bg:#f4f4f7;--card:#fff;--text:#17171c;--muted:#5b5b66;--border:#dcdce4;--btn:#ececf2}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif;padding:24px 16px 48px}
+.wrap{max-width:760px;margin:0 auto}
+.back{display:inline-block;color:var(--accent);text-decoration:none;font-weight:bold;margin-bottom:14px}
+h1{margin:0 0 4px}.sub{color:var(--muted);margin:0 0 24px}
+section{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:18px;margin-bottom:16px}
+section h2{margin:0 0 12px;font-size:1.1rem;color:var(--accent)}
+.row{display:flex;justify-content:space-between;gap:16px;padding:9px 0;border-top:1px solid var(--border)}
+.row:first-of-type{border-top:none}
+.stat{font-weight:bold;color:var(--accent)}
+.avatar{width:96px;height:96px;border-radius:50%;object-fit:cover;border:3px solid var(--accent)}
+.center{text-align:center}
+.news{border-left:3px solid var(--accent);padding:4px 0 4px 16px;margin-bottom:18px}
+.news time{color:var(--muted);font-size:.82rem;font-weight:bold}
+.news h3{margin:3px 0 5px}.news p{margin:0;color:var(--muted);line-height:1.5}
+a{color:var(--accent)}
+</style>
+<script>document.documentElement.setAttribute('data-theme',localStorage.getItem('osc_theme')||'dark');</script></head><body><div class="wrap">
+<a class="back" href="./">← Volver a wotOSC</a>
+<section class="center">
+  <img class="avatar" id="avatar" src="https://i.ytimg.com/vi/2Jw0dhwmi3o/mqdefault.jpg" alt="">
+  <h1 id="name">Invitado</h1>
+  <p class="sub" id="since">Estás viendo como invitado</p>
+</section>
+<section><h2>📊 Tu actividad</h2>
+  <div class="row"><span>⭐ Favoritos</span><span class="stat" id="favs">0</span></div>
+  <div class="row"><span>✅ Episodios vistos</span><span class="stat" id="watched">0</span></div>
+  <div class="row"><span>▶ Continuar viendo</span><span class="stat" id="last">—</span></div>
+  <div class="row"><span>🎬 Catálogo total</span><span class="stat" id="total">…</span></div>
+</section>
+</div><script>
+const firebaseConfig = {
+  apiKey: "AIzaSyDcUdBkyrT6jyV-w1hycZ25tMFR3JAk5eE",
+  authDomain: "wotosc-66c47.firebaseapp.com",
+  projectId: "wotosc-66c47",
+  storageBucket: "wotosc-66c47.firebasestorage.app",
+  messagingSenderId: "252026023370",
+  appId: "1:252026023370:web:cf217f507607ffa0bc3333",
+  measurementId: "G-F23DFYVPLF"
+};
+if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);
+try{document.getElementById('favs').textContent=JSON.parse(localStorage.getItem('osc_favs')||'[]').length;}catch(e){}
+try{document.getElementById('watched').textContent=JSON.parse(localStorage.getItem('osc_watched')||'[]').length;}catch(e){}
+try{var l=JSON.parse(localStorage.getItem('osc_last')||'null');if(l&&l.title)document.getElementById('last').textContent=l.title;}catch(e){}
+fetch('episodes.json?v='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(e=>document.getElementById('total').textContent=e.length+' episodios').catch(()=>{});
+firebase.auth().onAuthStateChanged(function(u){
+  if(!u)return;
+  var customName=localStorage.getItem('custom_display_name');
+  document.getElementById('name').textContent=customName||u.displayName||'Usuario wotOSC';
+  var customAvatar=localStorage.getItem('custom_avatar');
+  if(customAvatar)document.getElementById('avatar').src=customAvatar;
+  else if(u.photoURL)document.getElementById('avatar').src=u.photoURL;
+  if(u.metadata&&u.metadata.creationTime){
+    var d=new Date(u.metadata.creationTime);
+    document.getElementById('since').textContent='Usuario desde el '+d.toLocaleDateString('es-MX',{day:'numeric',month:'long',year:'numeric'});
+  }
+});
+</script></body></html>
