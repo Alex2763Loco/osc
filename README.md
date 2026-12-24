@@ -5,7 +5,7 @@ anything but doing my homework.
 
 > *"It's like a fast server so you don't wait 27.63 hours for clicking a button!"* - match ⚡
 
-**Versión 4.0** · **651 episodios** · **34 filtros de show** · Actualizado el 22 de diciembre de 2026
+**Versión 4.5** · **651 episodios** · **34 filtros de show** · Actualizado el 24 de diciembre de 2026
 
 🌐 **Web:** https://alex2763loco.github.io/osc/
 
@@ -79,6 +79,7 @@ anything but doing my homework.
 * **1.0** — julio 2026
 * **2.0** — julio 2026
 * **3.0** — septiembre 2026
+* **4.5** — 24 de diciembre de 2026: página de login estilo Roblox, Configuración estilo YouTube, Perfil, Novedades y Créditos. Llegó el usuario #2 🎉
 * **4.0** — diciembre 2026: de 17 a 274 episodios en un día 🔥, y luego a 650 el 19 de diciembre. El 21 de diciembre llegó el botón **+** de filtros en cascada, y el 22 de diciembre volvió IDFB con IDFB 2: It's Been a While, episodio 651 🔥
 
 > *"lo mejor NO me sobre explotaron!"* Gemini
