@@ -1,3 +1,7 @@
+// Primera visita: a la pagina de login (como Roblox)
+if (!localStorage.getItem('osc_entered')) {
+  window.location.replace('login.html');
+}
 
 // Música de fondo Kevin MacLeod
 var bgTracks = ['New Friendly','Radio Martini','Shiny Tech','Rocket','Chee Zee Cave'];
@@ -444,6 +448,7 @@ document.addEventListener('DOMContentLoaded', function() {
   }
 
   auth.onAuthStateChanged(function(user) {
+  if (user) localStorage.setItem('osc_entered', 'google');
     if (user) {
       currentUser = user;
       setupProfile();
