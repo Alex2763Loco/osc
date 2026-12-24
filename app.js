@@ -327,8 +327,8 @@ function renderEpisodes(episodesToRender) {
 
   if (episodesToRender.length === 0) {
     var emptyMessage = currentFilter === 'favs'
-      ? 'Aún no has guardado episodios en Favoritos (haz clic en la estrella ☆ para guardar uno).'
-      : 'No se encontraron episodios.';
+      ? (window.oscLang === 'en' ? 'No favorites yet (click the ☆ star to save one).' : 'Aún no has guardado episodios en Favoritos (haz clic en la estrella ☆ para guardar uno).')
+      : (window.oscLang === 'en' ? 'No episodes found.' : 'No se encontraron episodios.');
     episodesContainer.innerHTML = '<p class="no-episodes">' + emptyMessage + '</p>';
     return;
   }
@@ -601,14 +601,14 @@ document.addEventListener('DOMContentLoaded', function() {
     if (!last || !last.youtubeId) { box.hidden = true; box.innerHTML = ''; return; }
     box.hidden = false;
     box.innerHTML =
-      '<h2>▶ Continuar viendo</h2>' +
+       '<h2>' + (window.oscLang === 'en' ? '▶ Continue watching' : '▶ Continuar viendo') + '</h2>' +
       '<div class="continue-card">' +
         '<div class="continue-thumb" title="Reproducir">' +
           '<img loading="lazy" src="https://i.ytimg.com/vi/' + last.youtubeId + '/hqdefault.jpg" alt="">' +
           '<div class="continue-play">▶</div>' +
         '</div>' +
         '<div class="continue-info"><strong>' + last.title + '</strong>' +
-        '<span>El último episodio que reprodujiste en wotOSC</span></div>' +
+         '<span>' + (window.oscLang === 'en' ? 'The last episode you played on wotOSC' : 'El último episodio que reprodujiste en wotOSC') + '</span></div>' +
       '</div>';
     box.querySelector('.continue-thumb').addEventListener('click', function() {
       var iframe = document.createElement('iframe');
@@ -764,6 +764,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
   function decorate(celeb) {
     if (!celeb || document.getElementById('celebration-banner')) return;
+    if (localStorage.getItem('osc_effects') === 'off') return;
     document.documentElement.style.setProperty('--accent-color', celeb[2]);
     var banner = document.createElement('div');
     banner.id = 'celebration-banner';
@@ -790,8 +791,8 @@ document.addEventListener('DOMContentLoaded', function() {
     var box = document.getElementById('clock-box');
     if (!box) return;
     var now = new Date();
-    var fecha = now.toLocaleDateString('es-MX', {weekday:'long', day:'numeric', month:'long'});
-    var hora = now.toLocaleTimeString('es-MX', {hour:'numeric', minute:'2-digit', second:'2-digit'});
+    var fecha = now.toLocaleDateString(window.oscLang === 'en' ? 'en-US' : 'es-MX', {weekday:'long', day:'numeric', month:'long'});
+    var hora = now.toLocaleTimeString(window.oscLang === 'en' ? 'en-US' : 'es-MX', {hour:'numeric', minute:'2-digit', second:'2-digit'});
     box.innerHTML = '<strong>' + hora + '</strong><span>' + fecha + '</span>';
   }
 
@@ -811,3 +812,79 @@ document.addEventListener('mouseover', function(e) {
   if (el.contains(e.relatedTarget)) return; // ya estabamos dentro
   playGuiHoverSound();
 });
+
+
+/* ============================================================
+   Quitar efectos + cambio de idioma (ES/EN)
+   ============================================================ */
+(function() {
+  window.oscLang = localStorage.getItem('osc_lang') || 'es';
+  var T = {
+    es: {subtitle:'¡El archivo definitivo de BFDI, II, ONE Y más!', menu:'Menú', account:'Cuenta',
+      config:'Configuración', more:'Más opciones', favs:'⭐ Ver Favoritos', watched:'✅ Ver Vistos',
+      volume:'🔊 Volumen de Interfaz:', episodes:'📊 Episodios', all:'Todos',
+      search:'🔍 Buscar episodios por título...', themeLight:'☀️ Modo Claro', themeDark:'🌙 Modo Oscuro',
+      sidebarTheme:'☀️ Cambiar Tema (Claro/Oscuro)', music:'🎵 Música de fondo: ',
+      effectsOff:'✨ Quitar efectos', effectsOn:'✨ Poner efectos', lang:'🌐 Language: Español'},
+    en: {subtitle:'The definitive archive of BFDI, II, ONE and more!', menu:'Menu', account:'Account',
+      config:'Settings', more:'More options', favs:'⭐ View Favorites', watched:'✅ View Watched',
+      volume:'🔊 Interface Volume:', episodes:'📊 Episodes', all:'All',
+      search:'🔍 Search episodes by title...', themeLight:'☀️ Light Mode', themeDark:'🌙 Dark Mode',
+      sidebarTheme:'☀️ Change Theme (Light/Dark)', music:'🎵 Background music: ',
+      effectsOff:'✨ Remove effects', effectsOn:'✨ Add effects', lang:'🌐 Idioma: English'}
+  };
+  function setText(id, txt) { var el = document.getElementById(id); if (el) el.textContent = txt; }
+  window.applyLang = function() {
+    var t = T[window.oscLang] || T.es;
+    document.documentElement.lang = window.oscLang;
+    setText('subtitle', t.subtitle); setText('menu-title', t.menu);
+    setText('account-title', t.account); setText('config-title', t.config);
+    setText('more-title', t.more); setText('favs-btn', t.favs);
+    setText('watched-btn', t.watched); setText('volume-label', t.volume);
+    setText('episodes-summary', t.episodes); setText('sidebar-theme-toggle', t.sidebarTheme);
+    setText('lang-btn', t.lang);
+    var search = document.getElementById('search-input');
+    if (search) search.placeholder = t.search;
+    var allBtn = document.querySelector('.filter-btn[data-show="all"]');
+    if (allBtn) allBtn.textContent = t.all;
+    var themeBtn = document.getElementById('theme-toggle');
+    if (themeBtn) {
+      var dark = document.documentElement.getAttribute('data-theme') !== 'light';
+      themeBtn.textContent = dark ? t.themeLight : t.themeDark;
+    }
+    var musicBtn = document.getElementById('bg-music-btn');
+    if (musicBtn) musicBtn.textContent = t.music + (musicBtn.textContent.indexOf('ON') !== -1 ? 'ON' : 'OFF');
+    updateEffectsBtn();
+    if (window.renderContinueWatching) window.renderContinueWatching();
+  };
+  function updateEffectsBtn() {
+    var btn = document.getElementById('effects-btn');
+    if (!btn) return;
+    var off = localStorage.getItem('osc_effects') === 'off';
+    btn.textContent = off ? T[window.oscLang].effectsOn : T[window.oscLang].effectsOff;
+  }
+  document.addEventListener('DOMContentLoaded', function() {
+    var effectsBtn = document.getElementById('effects-btn');
+    if (effectsBtn) effectsBtn.addEventListener('click', function() {
+      var off = localStorage.getItem('osc_effects') === 'off';
+      if (off) {
+        localStorage.removeItem('osc_effects');
+        location.reload(); // vuelve la decoracion del dia
+      } else {
+        localStorage.setItem('osc_effects', 'off');
+        var layer = document.getElementById('celebration-layer');
+        var banner = document.getElementById('celebration-banner');
+        if (layer) layer.remove();
+        if (banner) banner.remove();
+        updateEffectsBtn();
+      }
+    });
+    var langBtn = document.getElementById('lang-btn');
+    if (langBtn) langBtn.addEventListener('click', function() {
+      window.oscLang = window.oscLang === 'en' ? 'es' : 'en';
+      localStorage.setItem('osc_lang', window.oscLang);
+      window.applyLang();
+    });
+    window.applyLang();
+  });
+})();
