@@ -326,6 +326,9 @@ function applyFilters() {
 function renderEpisodes(episodesToRender) {
   var episodesContainer = document.getElementById('episodes-container');
   if (!episodesContainer) return;
+  if (localStorage.getItem('osc_hide_watched') === 'on' && currentFilter !== 'watched') {
+    episodesToRender = episodesToRender.filter(function(ep) { return watchedIds.indexOf(ep.youtubeId) === -1; });
+  }
 
   episodesContainer.innerHTML = '';
   ytPlayers = [];

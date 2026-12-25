@@ -53,6 +53,8 @@
       <button id="effects-btn">✨ Quitar efectos</button></div>
     <div class="row"><div><strong id="t-lang">Idioma</strong><p id="d-lang">Español o inglés</p></div>
       <button id="lang-btn">🌐 Language: Español</button></div>
+    <div class="row"><div><strong>Ocultar los ya vistos</strong><p>Esconde los episodios marcados con ✅</p></div>
+      <button id="hide-watched-btn">🙈 OFF</button></div>
   </section>
 
   <section>
@@ -156,6 +158,15 @@
     .catch(function(){});
   applyTexts();
 })();
+
+var hwBtn=document.getElementById('hide-watched-btn');
+function hwLabel(){hwBtn.textContent=localStorage.getItem('osc_hide_watched')==='on'?'🙈 ON':'🙈 OFF';}
+hwLabel();
+hwBtn.onclick=function(){
+  if(localStorage.getItem('osc_hide_watched')==='on')localStorage.removeItem('osc_hide_watched');
+  else localStorage.setItem('osc_hide_watched','on');
+  hwLabel();
+};
 </script>
 </body>
 </html>
